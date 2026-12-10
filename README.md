@@ -1,6 +1,6 @@
 # Navio Sports
 
-Encontra companhia para praticar desporto. A agenda inclui sete encontros fictícios para experimentar os fluxos de pesquisa e participação.
+Encontra companhia para praticar desporto. A agenda inclui sete encontros fictícios em locais de São Miguel, nos Açores, para experimentar os fluxos de pesquisa e participação.
 
 ## Executar localmente
 

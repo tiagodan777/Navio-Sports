@@ -30,7 +30,7 @@ function montarNavegacao() {
       <a class="brand" href="index.html" aria-label="Navio Sports — página inicial">
         ${icone('marca', 'brand-mark')} <span>Navio Sports</span>
       </a>
-      <p class="header-location">${icone('pin')} Lisboa e arredores</p>
+      <p class="header-location">${icone('pin')} São Miguel, Açores</p>
     </header>`;
   document.querySelector('#rodape').innerHTML = `
     <footer class="site-footer container">
@@ -48,7 +48,15 @@ function montarNavegacao() {
 function lerDados() {
   try {
     const dados = JSON.parse(localStorage.getItem(chaveDados));
-    if (dados && Array.isArray(dados.criados) && Array.isArray(dados.inscricoes)) return dados;
+    if (dados && Array.isArray(dados.criados) && Array.isArray(dados.inscricoes)) {
+      // As inscrições de exemplo guardam a data original e seguem os locais do catálogo.
+      dados.inscricoes = dados.inscricoes.map(encontro => {
+        if (!encontro.demo) return encontro;
+        const exemplo = exemplos.find(item => encontro.id === `${item.id}-${encontro.date}`);
+        return exemplo ? { ...encontro, ...exemplo, id: encontro.id } : encontro;
+      });
+      return dados;
+    }
   } catch {
     // A agenda de demonstração continua disponível sem armazenamento.
   }
