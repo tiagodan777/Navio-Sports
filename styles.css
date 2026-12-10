@@ -1,10 +1,9 @@
 /* =========================================================
-   EMJOGO — Página principal
+   NAVIO SPORTS — Estilos base
    1. Tema e base        2. Cabeçalho e introdução
    3. Modalidades       4. Cartões de eventos
-   5. Navegação de vidro e avisos
+   5. Navegação de vidro
    6. Acessibilidade    7. Ecrãs maiores e impressão
-   Sem bibliotecas, fontes externas ou JavaScript.
    ========================================================= */
 
 /* 1. TEMA E BASE
@@ -583,50 +582,6 @@ h1 span {
   }
 }
 
-/* Destino provisório dos links: aviso acessível, aberto por âncora.
-   Substitui href="#em-breve" pelos URLs reais quando existirem. */
-.coming-soon {
-  display: none;
-  position: fixed;
-  z-index: 20;
-  right: 20px;
-  bottom: calc(110px + env(safe-area-inset-bottom, 0px));
-  left: 20px;
-  max-width: 380px;
-  margin-inline: auto;
-  padding: 18px 54px 18px 20px;
-  border: 1px solid var(--cor-linha);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 12px 40px rgb(30 51 39 / 18%);
-  scroll-margin: 140px;
-}
-
-.coming-soon:target {
-  display: block;
-}
-
-.coming-soon h2 {
-  font-size: 16px;
-}
-
-.coming-soon p {
-  margin-top: 3px;
-  color: var(--cor-secundaria);
-  font-size: 12px;
-}
-
-.close-notice {
-  position: absolute;
-  top: 9px;
-  right: 7px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-}
-
 /* 6. ACESSIBILIDADE */
 .sr-only {
   position: absolute;
@@ -676,8 +631,7 @@ a:focus-visible,
     text-underline-offset: 3px;
   }
 
-  .glass-nav a:hover,
-  .close-notice:hover {
+  .glass-nav a:hover {
     background: rgb(221 232 210 / 80%);
   }
 }
@@ -848,7 +802,6 @@ a:focus-visible,
   }
 
   .glass-nav,
-  .coming-soon,
   .skip-link,
   .sports-section,
   .intro-art {

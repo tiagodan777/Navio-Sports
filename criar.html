@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f6">
+  <title>Criar encontro — Navio Sports</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="catalogo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-page="criar">
+  <div id="cabecalho"></div>
+  <main class="container app-page" id="conteudo">
+    <a class="back-link" href="pesquisa.html">← Voltar aos encontros</a>
+    <header class="app-heading">
+      <p class="detail-category">Para estabelecimentos</p>
+      <h1>Criar um encontro</h1>
+      <p>Define o plano e partilha o convite com quem queres juntar.</p>
+    </header>
+    <form class="surface create-form" id="novo-encontro">
+      <p class="local-note">O encontro fica guardado neste navegador. Depois podes partilhar o convite.</p>
+      <div class="form-grid">
+        <label class="field field-wide">Nome do encontro
+          <input name="titulo" placeholder="Ex. Padel ao fim do dia" maxlength="80" required>
+        </label>
+        <label class="field">Modalidade
+          <select name="modalidade" required></select>
+        </label>
+        <label class="field">Nível
+          <select name="nivel"><option>Todos os níveis</option><option>Iniciação</option><option>Intermédio</option><option>Avançado</option></select>
+        </label>
+        <label class="field field-wide">Local e morada
+          <input name="local" placeholder="Ex. Campo do Restelo, Lisboa" maxlength="140" required>
+        </label>
+        <label class="field">Dia
+          <input type="date" name="dia" required>
+        </label>
+        <label class="field">Total de pessoas, incluindo tu
+          <input type="number" name="lotacao" value="4" min="2" max="100" step="1" required>
+        </label>
+        <label class="field">Hora de início
+          <input type="time" name="inicio" required>
+        </label>
+        <label class="field">Hora de fim
+          <input type="time" name="fim" required>
+        </label>
+        <label class="field field-wide">Detalhes <span class="optional">(opcional)</span>
+          <textarea name="descricao" rows="4" maxlength="600" placeholder="Ex. Temos raquetes extra e encontramo-nos à entrada."></textarea>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="app-button" type="submit">Guardar encontro</button>
+        <p class="form-status" role="status"></p>
+      </div>
+    </form>
+  </main>
+  <div id="rodape"></div>
+  <noscript><p class="container">Ativa o JavaScript para usar esta página da Navio Sports. <a href="index.html">Voltar ao início</a></p></noscript>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f6">
+  <title>Pesquisa — Navio Sports</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="catalogo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-page="pesquisa">
+  <div id="cabecalho"></div>
+  <main class="container app-page" id="conteudo">
+    <header class="app-heading">
+      <h1>Encontra o teu<br><span>próximo encontro.</span></h1>
+      <p>Procura por modalidade ou local e junta-te a quem já tem planos.</p>
+    </header>
+    <form class="surface search-panel" id="filtros" role="search" aria-label="Pesquisar encontros">
+      <label class="field search-query">
+        <span>Encontro ou local</span>
+        <input type="search" name="q" placeholder="Ex. surf em Carcavelos" maxlength="160">
+      </label>
+      <label class="field">
+        <span>Modalidade</span>
+        <select name="modalidade"></select>
+      </label>
+      <label class="field">
+        <span>Dia</span>
+        <input type="date" name="dia">
+      </label>
+      <label class="check-field"><input type="checkbox" name="vagas"> Só com vagas</label>
+      <button class="app-button app-button-light" type="reset">Limpar filtros</button>
+    </form>
+    <section class="app-section" aria-labelledby="titulo-resultados">
+      <div class="section-header">
+        <h2 id="titulo-resultados">Encontros</h2>
+        <p id="contagem-resultados" role="status"></p>
+      </div>
+      <div id="resultados" class="events-grid"></div>
+    </section>
+  </main>
+  <div id="rodape"></div>
+  <noscript><p class="container">Ativa o JavaScript para usar esta página da Navio Sports. <a href="index.html">Voltar ao início</a></p></noscript>
+</body>
+</html>
