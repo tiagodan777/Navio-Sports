@@ -370,7 +370,7 @@ function pessoasDoEncontro(encontro, dados, organizador, participa) {
     for (let indice = 0, rank = 3 + deslocamento; indice < encontro.base; indice++, rank += 4) {
       while (lugaresOcupados.has(rank)) rank++;
       lista.push({
-        nome: participantesDemo[(indice + deslocamento) % participantesDemo.length],
+        ...participantesDemo[(indice + deslocamento) % participantesDemo.length],
         funcao: indice === 0 ? 'Organização' : '',
         rank
       });
@@ -382,14 +382,15 @@ function pessoasDoEncontro(encontro, dados, organizador, participa) {
     lista.push({
       nome: dados.nome || perfilDemo.nome,
       funcao: 'Tu',
-      rank: encontro.demo ? perfilDemo.rankings[encontro.sport] : undefined
+      rank: encontro.demo ? perfilDemo.rankings[encontro.sport] : undefined,
+      nivel: encontro.demo ? perfilDemo.niveis[encontro.sport] : undefined,
+      presencas: encontro.demo ? perfilDemo.presencas : undefined
     });
   }
   return lista.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 }
 
-function inscricoesHTML(encontro, dados, organizador, participa) {
-  const pessoas = pessoasDoEncontro(encontro, dados, organizador, participa);
+function inscricoesHTML(encontro, pessoas) {
   return `<section class="surface detail-info" aria-labelledby="titulo-participantes">
     <div class="section-header">
       <h2 id="titulo-participantes">Quem vai</h2>
@@ -397,14 +398,65 @@ function inscricoesHTML(encontro, dados, organizador, participa) {
     </div>
     ${encontro.demo ? `<p class="local-note">Ranking de ${modalidades[encontro.sport]} · Demonstração</p>` : ''}
     <ul class="attendees">
-      ${pessoas.map(pessoa => `<li>
-        <span class="attendee-avatar" aria-hidden="true">${texto(iniciais(pessoa.nome))}</span>
-        <div><p class="attendee-name">${texto(pessoa.nome)}</p>
-        ${pessoa.funcao ? `<p class="attendee-meta">${pessoa.funcao}</p>` : ''}</div>
-        ${pessoa.rank ? `<span class="attendee-rank" aria-label="Posição ${pessoa.rank}">#${pessoa.rank}</span>` : ''}
+      ${pessoas.map((pessoa, posicao) => `<li>
+        <button class="attendee-button" type="button" data-participante="${posicao}" aria-haspopup="dialog">
+          <span class="attendee-avatar" aria-hidden="true">${texto(iniciais(pessoa.nome))}</span>
+          <span>
+            <span class="attendee-name">${texto(pessoa.nome)}</span>
+            ${pessoa.funcao ? `<span class="attendee-meta">${pessoa.funcao}</span>` : ''}
+          </span>
+          ${pessoa.rank ? `<span class="attendee-rank" aria-label="Posição ${pessoa.rank}">#${pessoa.rank}</span>` : '<span></span>'}
+          ${icone('chevron')}
+        </button>
       </li>`).join('')}
     </ul>
+    <dialog class="participant-dialog" aria-labelledby="participante-nome">
+      <div class="participant-sheet">
+        <form method="dialog" class="participant-close">
+          <button type="submit" class="participant-close-button" aria-label="Fechar ficha" autofocus>${icone('fechar')}</button>
+        </form>
+        <div class="participant-content"></div>
+      </div>
+    </dialog>
   </section>`;
+}
+
+function prepararParticipantes(destino, encontro, pessoas) {
+  const lista = destino.querySelector('.attendees');
+  const dialogo = destino.querySelector('.participant-dialog');
+  const conteudo = dialogo.querySelector('.participant-content');
+  let botaoAtivo;
+
+  lista.addEventListener('click', evento => {
+    const botao = evento.target.closest('[data-participante]');
+    if (!botao) return;
+    const pessoa = pessoas[Number(botao.dataset.participante)];
+    const assiduidade = pessoa.presencas == null ? 'Sem histórico'
+      : pessoa.presencas >= 8 ? 'Assíduo' : pessoa.presencas >= 6 ? 'Regular' : 'Ocasional';
+    botaoAtivo = botao;
+    conteudo.innerHTML = `
+      <div class="participant-heading">
+        <span class="attendee-avatar participant-avatar" aria-hidden="true">${texto(iniciais(pessoa.nome))}</span>
+        <div>
+          <p class="participant-sport">${modalidades[encontro.sport]}${pessoa.funcao ? ` · ${pessoa.funcao}` : ''}</p>
+          <h2 id="participante-nome">${texto(pessoa.nome)}</h2>
+        </div>
+      </div>
+      <dl class="participant-stats">
+        <div><dt>Ranking</dt><dd>${pessoa.rank ? `#${pessoa.rank}` : 'Sem posição'}</dd></div>
+        <div><dt>Nível</dt><dd>${pessoa.nivel || 'Por indicar'}</dd></div>
+        <div><dt>Assiduidade</dt><dd>${assiduidade}</dd></div>
+      </dl>
+      ${encontro.demo && pessoa.presencas != null
+        ? `<p class="participant-note">${pessoa.presencas} presenças nas últimas 10 inscrições · Demonstração</p>`
+        : ''}`;
+    dialogo.showModal();
+  });
+
+  dialogo.addEventListener('click', evento => {
+    if (evento.target === dialogo) dialogo.close();
+  });
+  dialogo.addEventListener('close', () => botaoAtivo?.focus({ preventScroll: true }));
 }
 
 function mostrarDetalhe(mensagem = '', focarAcao = false) {
@@ -419,6 +471,7 @@ function mostrarDetalhe(mensagem = '', focarAcao = false) {
   document.title = `${encontro.title} — Navio Sports`;
   const organizador = dados.criados.some(item => item.id === id);
   const participa = inscrito(encontro, dados);
+  const pessoas = pessoasDoEncontro(encontro, dados, organizador, participa);
   const passado = comecou(encontro);
   const disponiveis = vagas(encontro, dados);
   const mostrarAcao = !organizador && (participa || (!passado && disponiveis > 0));
@@ -452,7 +505,7 @@ function mostrarDetalhe(mensagem = '', focarAcao = false) {
           <p class="form-status" id="estado-encontro" tabindex="-1" role="status">${texto(mensagem)}</p>
           <label class="field" id="copiar-convite" hidden>Texto do convite<textarea readonly rows="6"></textarea></label>
         </section>
-        ${inscricoesHTML(encontro, dados, organizador, participa)}
+        ${inscricoesHTML(encontro, pessoas)}
       </div>
     </article>`;
   const botao = destino.querySelector('[data-participar]');
@@ -471,6 +524,7 @@ function mostrarDetalhe(mensagem = '', focarAcao = false) {
     }), estado);
     if (guardado) mostrarDetalhe(participa ? 'Inscrição retirada.' : 'Inscrição guardada neste navegador.', true);
   });
+  prepararParticipantes(destino, encontro, pessoas);
   if (!encontro.demo) prepararConvite(encontro, destino);
   if (focarAcao) (botao || estado).focus();
 }

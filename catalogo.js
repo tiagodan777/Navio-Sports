@@ -168,6 +168,8 @@ const bibliotecaIcones = `
     <symbol id="icon-natacao" viewBox="0 0 24 24"><path d="m3 12 5-4 5 5 4-3M8 8l2-5 5 2M2 17c3-3 4 3 7 0s4 3 7 0 4 0 6 0M2 21c3-3 4 3 7 0s4 3 7 0 4 0 6 0"/><circle cx="19" cy="8" r="2"/></symbol>
     <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="icon-seta" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-externo" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="icon-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/></symbol>
     <symbol id="icon-distancia" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4L21 3Z"/></symbol>
@@ -181,12 +183,24 @@ const bibliotecaIcones = `
 
 const perfilDemo = {
   nome: 'Mariana Silva',
-  rankings: { surf: 24, padel: 38, futebol: 17 }
+  rankings: { surf: 24, padel: 38, futebol: 17 },
+  niveis: { surf: 'Intermédio', padel: 'Iniciação', futebol: 'Intermédio' },
+  presencas: 9
 };
 
 const participantesDemo = [
-  'Inês Costa', 'Miguel Santos', 'Sofia Almeida', 'Rui Pereira',
-  'Beatriz Lopes', 'João Martins', 'Leonor Ferreira', 'Tomás Ribeiro',
-  'Carolina Sousa', 'Duarte Rocha', 'Marta Gomes', 'Francisco Neves',
-  'Ana Carvalho', 'Pedro Moreira'
+  { nome: 'Inês Costa', nivel: 'Intermédio', presencas: 9 },
+  { nome: 'Miguel Santos', nivel: 'Avançado', presencas: 10 },
+  { nome: 'Sofia Almeida', nivel: 'Iniciação', presencas: 8 },
+  { nome: 'Rui Pereira', nivel: 'Intermédio', presencas: 6 },
+  { nome: 'Beatriz Lopes', nivel: 'Avançado', presencas: 9 },
+  { nome: 'João Martins', nivel: 'Intermédio', presencas: 7 },
+  { nome: 'Leonor Ferreira', nivel: 'Iniciação', presencas: 5 },
+  { nome: 'Tomás Ribeiro', nivel: 'Intermédio', presencas: 8 },
+  { nome: 'Carolina Sousa', nivel: 'Avançado', presencas: 10 },
+  { nome: 'Duarte Rocha', nivel: 'Intermédio', presencas: 7 },
+  { nome: 'Marta Gomes', nivel: 'Iniciação', presencas: 5 },
+  { nome: 'Francisco Neves', nivel: 'Avançado', presencas: 8 },
+  { nome: 'Ana Carvalho', nivel: 'Intermédio', presencas: 9 },
+  { nome: 'Pedro Moreira', nivel: 'Iniciação', presencas: 6 }
 ];

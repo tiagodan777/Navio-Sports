@@ -267,19 +267,97 @@ body[data-page="encontro"] .app-page { padding-top: 8px; }
 .participation-state { color: var(--cor-verde); font-size: 14px; font-weight: 700; }
 
 .attendees { list-style: none; padding: 0; margin: 16px 0 0; }
-.attendees li {
+.attendees li { border-top: 1px solid var(--cor-linha); }
+.attendee-button {
   display: grid;
-  grid-template-columns: 37px minmax(0, 1fr) auto;
+  width: 100%;
+  grid-template-columns: 37px minmax(0, 1fr) auto 16px;
   align-items: center;
   gap: 10px;
-  padding: 9px 0;
-  border-top: 1px solid var(--cor-linha);
+  padding: 9px 5px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: background 180ms ease;
+}
+.attendee-button:active { background: #e9f1e8; }
+.attendee-button .icon { width: 16px; height: 16px; color: var(--cor-secundaria); }
+.attendee-name, .attendee-meta { display: block; }
+@media (hover: hover) {
+  .attendee-button:hover { background: #f2f5f2; }
 }
 .attendee-avatar { display: grid; width: 37px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: #e9f1e8; color: #1c4d39; font-size: 11px; font-weight: 700; }
 .attendees li:nth-child(3n + 2) .attendee-avatar { background: #f4ede2; color: #5e451d; }
 .attendees li:nth-child(3n + 3) .attendee-avatar { background: #e8eef5; color: #304d65; }
 .attendee-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .attendee-rank { color: var(--cor-verde); font-size: 15px; font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+
+.participant-dialog {
+  width: min(450px, calc(100% - 32px));
+  max-height: 85dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 26px 75px #11221a33;
+}
+body:has(.participant-dialog[open]) { overflow: hidden; }
+.participant-dialog::backdrop { background: #14251e5c; }
+.participant-dialog[open] { animation: abrir-ficha 300ms var(--ease) both; }
+.participant-dialog[open]::backdrop { animation: escurecer-fundo 200ms ease both; }
+.participant-sheet { position: relative; padding: 23px; }
+.participant-close { position: absolute; top: 10px; right: 10px; }
+.participant-close-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #edf0ef;
+  color: var(--cor-texto);
+}
+.participant-close-button:hover { background: #e2e8e4; }
+.participant-close-button .icon { width: 17px; height: 17px; }
+.participant-heading { display: flex; align-items: center; gap: 12px; padding-right: 35px; }
+.participant-avatar { width: 49px; font-size: 15px; }
+.participant-heading h2 {
+  margin-top: 2px;
+  font-size: clamp(22px, 6vw, 29px);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+.participant-sport, .participant-note { color: var(--cor-secundaria); font-size: 12px; }
+.participant-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 18px;
+}
+.participant-stats div { padding: 10px 6px; border-radius: 11px; background: #f1f5f1; text-align: center; }
+.participant-stats dt { color: var(--cor-secundaria); font-size: 11px; }
+.participant-stats dd { margin-top: 3px; font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; overflow-wrap: anywhere; }
+.participant-note { margin-top: 12px; text-align: center; }
+
+@keyframes abrir-ficha { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes escurecer-fundo { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 540px) {
+  .participant-dialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 26px 26px 0 0;
+  }
+  .participant-sheet { padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .participant-dialog[open] { animation-name: subir-ficha; }
+}
+@keyframes subir-ficha { from { transform: translateY(100%); } to { transform: none; } }
 
 .field { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; }
 .field :is(input, select, textarea) {
