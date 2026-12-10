@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Encontra companhia para o teu próximo treino. Descobre eventos de ténis, surf, futebol, basquetebol e muito mais perto de ti.">
-  <meta name="theme-color" content="#f8f9f6">
+  <meta name="theme-color" content="#f5f5f7">
   <title>Navio Sports — O teu próximo plano começa aqui</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="app.css">
@@ -15,6 +15,17 @@
   <div id="cabecalho"></div>
 
   <main class="container" id="conteudo">
+    <section class="home-hero" aria-labelledby="titulo-inicio">
+      <img class="hero-image" src="imagens/surf.jpg" alt="" width="1000" height="680" fetchpriority="high">
+      <div class="hero-copy">
+        <h1 id="titulo-inicio">O desporto<br>junta-nos.</h1>
+        <p>Encontra companhia para o próximo jogo, treino ou sessão de surf.</p>
+        <a class="app-button hero-button" href="pesquisa.html">
+          Explorar encontros
+          <svg class="icon" aria-hidden="true"><use href="#icon-seta"></use></svg>
+        </a>
+      </div>
+    </section>
     <section class="sports-section" id="categorias" aria-labelledby="titulo-modalidades">
       <h2 id="titulo-modalidades" class="sr-only">Modalidades</h2>
       <nav aria-label="Modalidades desportivas">
@@ -91,7 +102,6 @@
         </div>
       </div>
       <div id="agenda-inicio" class="events-grid"></div>
-      <p class="end-note"><svg class="icon" aria-hidden="true"><use href="#icon-brilho"></use></svg> O melhor do desporto é quem joga contigo.</p>
     </section>
   </main>
 

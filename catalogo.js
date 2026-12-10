@@ -137,6 +137,19 @@ const exemplos = [
     "map": "https://www.google.com/maps/search/?api=1&query=Passeio%20dos%20Her%C3%B3is%20do%20Mar%2C%20Lisboa%2C%20Portugal",
     "capacity": 20,
     "level": "Todos os níveis"
+  },
+  {
+    id: 'demo-padel',
+    sport: 'padel',
+    title: 'Padel de fim de semana',
+    description: 'Um jogo de pares aberto a quem está a começar. Podemos emprestar uma raquete.',
+    location: 'Alvalade, Lisboa',
+    dayOffset: 1,
+    start: '11:00',
+    end: '12:30',
+    base: 3,
+    capacity: 4,
+    level: 'Iniciação'
   }
 ];
 
@@ -165,3 +178,15 @@ const bibliotecaIcones = `
     <symbol id="icon-brilho" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
   </svg>
 `;
+
+const perfilDemo = {
+  nome: 'Mariana Silva',
+  rankings: { surf: 24, padel: 38, futebol: 17 }
+};
+
+const participantesDemo = [
+  'Inês Costa', 'Miguel Santos', 'Sofia Almeida', 'Rui Pereira',
+  'Beatriz Lopes', 'João Martins', 'Leonor Ferreira', 'Tomás Ribeiro',
+  'Carolina Sousa', 'Duarte Rocha', 'Marta Gomes', 'Francisco Neves',
+  'Ana Carvalho', 'Pedro Moreira'
+];

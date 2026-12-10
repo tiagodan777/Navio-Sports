@@ -1,6 +1,7 @@
 const chaveDados = 'navio-sports-v1';
 const pagina = document.body.dataset.page;
 const parametros = new URLSearchParams(location.search);
+const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const niveis = ['Todos os níveis', 'Iniciação', 'Intermédio', 'Avançado'];
 const formatadorDia = new Intl.DateTimeFormat('pt-PT', {
   weekday: 'short', day: 'numeric', month: 'short'
@@ -29,7 +30,6 @@ function montarNavegacao() {
       <a class="brand" href="index.html" aria-label="Navio Sports — página inicial">
         ${icone('marca', 'brand-mark')} <span>Navio Sports</span>
       </a>
-      <p class="header-tagline">O desporto junta-nos.</p>
       <p class="header-location">${icone('pin')} Lisboa e arredores</p>
     </header>`;
   document.querySelector('#rodape').innerHTML = `
@@ -52,7 +52,8 @@ function lerDados() {
   } catch {
     // A agenda de demonstração continua disponível sem armazenamento.
   }
-  return { nome: '', criados: [], inscricoes: [] };
+  const inscricoes = agendaExemplo().filter(encontro => ['surf', 'futebol'].includes(encontro.sport));
+  return { nome: '', criados: [], inscricoes };
 }
 
 function guardar(alterar, estado) {
@@ -131,50 +132,53 @@ function dataHora(encontro, extensa = false) {
     <span><time datetime="${encontro.date}T${encontro.start}">${encontro.start}</time><span aria-hidden="true">–</span><span class="sr-only"> às </span><time datetime="${encontro.date}T${encontro.end}">${encontro.end}</time></span>`;
 }
 
-function imagem(encontro) {
-  const foto = exemplos.find(exemplo => exemplo.sport === encontro.sport);
+function imagem(encontro, decorativa = false, prioridade = false) {
+  const foto = exemplos.find(exemplo => exemplo.sport === encontro.sport && exemplo.imageAlt);
   return foto
-    ? `<img src="imagens/${foto.sport}.jpg" alt="${texto(foto.imageAlt)}" width="1000" height="680" loading="lazy" decoding="async">`
-    : `<div class="sport-art sport-art-${encontro.sport}" aria-hidden="true">${icone(encontro.sport)}</div>`;
+    ? `<img src="imagens/${foto.sport}.jpg" alt="${decorativa ? '' : texto(foto.imageAlt)}" width="1000" height="680" loading="${prioridade ? 'eager' : 'lazy'}" decoding="async">`
+    : `<div class="sport-art" aria-hidden="true">${icone(encontro.sport)}</div>`;
 }
 
-function cartao(encontro, dados, inicio) {
-  const total = participantes(encontro, dados);
-  const avatares = encontro.avatars || [];
-  const vagasLivres = vagas(encontro, dados);
+function cartao(encontro, dados, ordem) {
+  const disponiveis = vagas(encontro, dados);
+  const disponibilidade = comecou(encontro) ? 'Passado'
+    : disponiveis === 1 ? '1 vaga' : disponiveis ? `${disponiveis} vagas` : 'Lotado';
   return `<article class="event-card" aria-labelledby="titulo-${texto(encontro.id)}">
     <figure class="event-photo">
-      ${imagem(encontro)}
+      ${imagem(encontro, false, ordem < 3)}
       <figcaption class="sport-badge">${icone(encontro.sport)} ${modalidades[encontro.sport]}</figcaption>
     </figure>
     <div class="event-body">
       <p class="event-time">${icone('calendario')} ${dataHora(encontro)}</p>
       <h3 id="titulo-${texto(encontro.id)}"><a class="event-title-link" href="${detalhesUrl(encontro)}">${texto(encontro.title)}</a></h3>
-      ${encontro.description ? `<p class="event-description">${texto(encontro.description)}</p>` : ''}
-      <address class="event-address">
-        <a href="${texto(mapa(encontro))}" target="_blank" rel="noopener noreferrer">
-          ${icone('pin')} <span>${texto(encontro.location)}</span> ${icone('externo', 'external-icon')}
-          <span class="sr-only"> (Google Maps, novo separador)</span>
-        </a>
-      </address>
+      <p class="event-address">${texto(encontro.location)}</p>
       <footer class="event-footer">
-        <div class="participants">
-          ${avatares.length ? `<div class="avatars" aria-hidden="true">${avatares.map(letra => `<span class="avatar">${letra}</span>`).join('')}</div>` : ''}
-          <span><strong>${total}</strong> ${total === 1 ? 'participante' : 'participantes'}</span>
-        </div>
-        <span class="distance">${inicio && encontro.distance
-          ? `${icone('distancia')} ${encontro.distance}`
-          : comecou(encontro) ? 'Passado'
-          : vagasLivres ? `${vagasLivres} ${vagasLivres === 1 ? 'vaga' : 'vagas'}` : 'Lotado'}</span>
+        <span>${inscrito(encontro, dados) ? 'Inscrito' : disponibilidade}</span>
+        ${icone('seta')}
       </footer>
     </div>
   </article>`;
 }
 
-function mostrarCartoes(destino, eventos, dados, vazio, inicio = false) {
-  document.querySelector(destino).innerHTML = eventos.length
-    ? eventos.map(encontro => cartao(encontro, dados, inicio)).join('')
+function linhaEncontro(encontro) {
+  return `<article class="event-row" aria-labelledby="titulo-${texto(encontro.id)}">
+    <div class="row-photo">${imagem(encontro, true)}</div>
+    <div class="row-copy">
+      <p class="row-meta">${modalidades[encontro.sport]} · <time datetime="${encontro.date}">${formatadorDia.format(dataDoEncontro(encontro))}</time></p>
+      <h3 id="titulo-${texto(encontro.id)}"><a class="event-title-link" href="${detalhesUrl(encontro)}">${texto(encontro.title)}</a></h3>
+      <p class="event-address">${texto(encontro.location)}</p>
+    </div>
+    ${icone('seta', 'row-arrow')}
+  </article>`;
+}
+
+function mostrarCartoes(destino, eventos, dados, vazio) {
+  const lista = document.querySelector(destino);
+  const emLinhas = lista.classList.contains('event-list');
+  lista.innerHTML = eventos.length
+    ? eventos.map((encontro, ordem) => emLinhas ? linhaEncontro(encontro) : cartao(encontro, dados, ordem)).join('')
     : `<div class="surface empty-state"><p>${vazio}</p></div>`;
+  return lista;
 }
 
 function mostrarInicio() {
@@ -184,16 +188,13 @@ function mostrarInicio() {
   document.querySelector('#contagem-inicio').textContent = exemplosNaAgenda === encontros.length
     ? `${encontros.length} encontros de exemplo`
     : `${encontros.length} encontros · ${exemplosNaAgenda} de exemplo`;
-  mostrarCartoes('#agenda-inicio', encontros, dados, 'Ainda não há encontros na agenda.', true);
+  mostrarCartoes('#agenda-inicio', encontros, dados, 'Ainda não há encontros na agenda.');
 }
 
-function opcoesModalidades(selecionarTodos) {
-  return Object.entries(modalidades).map(([id, nome]) => {
-    if (id === 'todos') {
-      return selecionarTodos ? '<option value="">Todas</option>' : '<option value="">Escolhe uma modalidade</option>';
-    }
-    return `<option value="${id}">${nome}</option>`;
-  }).join('');
+function opcoesModalidades() {
+  return Object.entries(modalidades).map(([id, nome]) => id === 'todos'
+    ? '<option value="">Escolhe uma modalidade</option>'
+    : `<option value="${id}">${nome}</option>`).join('');
 }
 
 function normalizar(valor) {
@@ -202,29 +203,31 @@ function normalizar(valor) {
 
 function prepararPesquisa() {
   const formulario = document.querySelector('#filtros');
-  const { q, modalidade, dia, vagas: apenasVagas } = formulario.elements;
-  modalidade.innerHTML = opcoesModalidades(true);
-  q.value = (parametros.get('q') || '').slice(0, 160);
-  modalidade.value = Object.hasOwn(modalidades, parametros.get('modalidade')) && parametros.get('modalidade') !== 'todos'
-    ? parametros.get('modalidade') : '';
-  dia.value = parametros.get('dia') || '';
-  apenasVagas.checked = parametros.get('vagas') === '1';
+  const q = formulario.elements.q;
+  const limpar = formulario.querySelector('.search-clear');
+  const modalidade = parametros.get('modalidade');
+  const titulo = document.querySelector('#titulo-resultados');
+  const contagem = document.querySelector('#contagem-resultados');
+  const termoInicial = Object.hasOwn(modalidades, modalidade) && modalidade !== 'todos'
+    ? modalidades[modalidade] : '';
+  q.value = (parametros.get('q') ?? termoInicial).slice(0, 160);
 
   function pesquisar() {
     const dados = lerDados();
     const termos = normalizar(q.value).split(/\s+/).filter(termo => termo && !['em', 'no', 'na', 'de'].includes(termo));
     const resultados = agenda(dados).filter(encontro => {
       const textoPesquisa = normalizar([encontro.title, encontro.location, modalidades[encontro.sport], encontro.description].join(' '));
-      return !comecou(encontro)
-        && termos.every(termo => textoPesquisa.includes(termo))
-        && (!modalidade.value || encontro.sport === modalidade.value)
-        && (!dia.value || encontro.date === dia.value)
-        && (!apenasVagas.checked || vagas(encontro, dados) > 0);
+      return !comecou(encontro) && termos.every(termo => textoPesquisa.includes(termo));
     });
-    document.querySelector('#contagem-resultados').textContent = resultados.length === 1
-      ? '1 encontro' : `${resultados.length} encontros`;
-    mostrarCartoes('#resultados', resultados, dados,
-      'Nenhum encontro com estes filtros. Experimenta outra modalidade, local ou data.');
+    limpar.hidden = !q.value;
+    titulo.textContent = termos.length ? 'Resultados' : 'Próximos encontros';
+    contagem.textContent = resultados.length === 1 ? '1 encontro' : `${resultados.length} encontros`;
+    const lista = mostrarCartoes('#resultados', resultados, dados, 'Nenhum encontro encontrado.');
+    if (movimentoReduzido.matches) return;
+    Array.from(lista.children).slice(0, 6).forEach((linha, indice) => linha.animate(
+      [{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 260, delay: indice * 25, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }
+    ));
   }
 
   formulario.addEventListener('input', pesquisar);
@@ -232,14 +235,18 @@ function prepararPesquisa() {
     evento.preventDefault();
     pesquisar();
   });
-  formulario.addEventListener('reset', () => setTimeout(pesquisar, 0));
+  limpar.addEventListener('click', () => {
+    q.value = '';
+    pesquisar();
+    q.focus();
+  });
   pesquisar();
 }
 
 function prepararCriacao() {
   const formulario = document.querySelector('#novo-encontro');
   const campos = formulario.elements;
-  campos.modalidade.innerHTML = opcoesModalidades(false);
+  campos.modalidade.innerHTML = opcoesModalidades();
   campos.dia.min = dataISO(new Date());
   const estado = formulario.querySelector('.form-status');
   formulario.addEventListener('submit', evento => {
@@ -257,7 +264,8 @@ function prepararCriacao() {
       end: campos.fim.value,
       description: campos.descricao.value.trim(),
       capacity: campos.lotacao.valueAsNumber,
-      base: 1
+      base: 1,
+      host: lerDados().nome || perfilDemo.nome
     };
     if (!encontro.title || !encontro.location) {
       estado.textContent = 'Preenche o nome e o local do encontro.';
@@ -350,6 +358,55 @@ function prepararConvite(encontro, destino) {
   });
 }
 
+function iniciais(nome) {
+  return nome.trim().split(/\s+/u).slice(0, 2).map(parte => Array.from(parte)[0]?.toUpperCase() || '').join('');
+}
+
+function pessoasDoEncontro(encontro, dados, organizador, participa) {
+  const lista = [];
+  if (encontro.demo) {
+    const deslocamento = Object.keys(modalidades).indexOf(encontro.sport);
+    const lugaresOcupados = new Set([perfilDemo.rankings[encontro.sport]]);
+    for (let indice = 0, rank = 3 + deslocamento; indice < encontro.base; indice++, rank += 4) {
+      while (lugaresOcupados.has(rank)) rank++;
+      lista.push({
+        nome: participantesDemo[(indice + deslocamento) % participantesDemo.length],
+        funcao: indice === 0 ? 'Organização' : '',
+        rank
+      });
+    }
+  } else {
+    lista.push({ nome: encontro.host || (organizador ? dados.nome || perfilDemo.nome : 'Organizador do encontro'), funcao: organizador ? 'Tu · Organização' : 'Organização' });
+  }
+  if (participa) {
+    lista.push({
+      nome: dados.nome || perfilDemo.nome,
+      funcao: 'Tu',
+      rank: encontro.demo ? perfilDemo.rankings[encontro.sport] : undefined
+    });
+  }
+  return lista.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}
+
+function inscricoesHTML(encontro, dados, organizador, participa) {
+  const pessoas = pessoasDoEncontro(encontro, dados, organizador, participa);
+  return `<section class="surface detail-info" aria-labelledby="titulo-participantes">
+    <div class="section-header">
+      <h2 id="titulo-participantes">Quem vai</h2>
+      <p>${pessoas.length} / ${encontro.capacity}</p>
+    </div>
+    ${encontro.demo ? `<p class="local-note">Ranking de ${modalidades[encontro.sport]} · Demonstração</p>` : ''}
+    <ul class="attendees">
+      ${pessoas.map(pessoa => `<li>
+        <span class="attendee-avatar" aria-hidden="true">${texto(iniciais(pessoa.nome))}</span>
+        <div><p class="attendee-name">${texto(pessoa.nome)}</p>
+        ${pessoa.funcao ? `<p class="attendee-meta">${pessoa.funcao}</p>` : ''}</div>
+        ${pessoa.rank ? `<span class="attendee-rank" aria-label="Posição ${pessoa.rank}">#${pessoa.rank}</span>` : ''}
+      </li>`).join('')}
+    </ul>
+  </section>`;
+}
+
 function mostrarDetalhe(mensagem = '', focarAcao = false) {
   const destino = document.querySelector('#detalhe');
   const id = parametros.get('id');
@@ -363,29 +420,28 @@ function mostrarDetalhe(mensagem = '', focarAcao = false) {
   const organizador = dados.criados.some(item => item.id === id);
   const participa = inscrito(encontro, dados);
   const passado = comecou(encontro);
-  const total = participantes(encontro, dados);
   const disponiveis = vagas(encontro, dados);
   const mostrarAcao = !organizador && (participa || (!passado && disponiveis > 0));
-  const resumo = passado ? 'Encontro passado' : disponiveis === 1 ? '1 vaga' : `${disponiveis} vagas`;
+  const resumo = passado ? 'Encontro passado' : disponiveis === 1 ? '1 vaga' : disponiveis ? `${disponiveis} vagas` : 'Lotado';
   destino.innerHTML = `
     <article class="event-detail">
-      <header class="app-heading">
-        <p class="detail-category">${icone(encontro.sport)} ${modalidades[encontro.sport]}${encontro.demo ? ' · Demonstração' : ''}</p>
-        <h1>${texto(encontro.title)}</h1>
+      <header class="detail-hero">
+        <figure class="detail-photo">${imagem(encontro, false, true)}</figure>
+        <div class="detail-heading">
+          <p class="detail-category">${icone(encontro.sport)} ${modalidades[encontro.sport]}</p>
+          <h1>${texto(encontro.title)}</h1>
+        </div>
       </header>
       <div class="detail-layout">
-        <div>
-          <figure class="event-photo detail-photo">${imagem(encontro)}</figure>
-          ${encontro.description ? `<section class="app-section detail-description"><h2>Sobre o encontro</h2><p>${texto(encontro.description)}</p></section>` : ''}
-        </div>
         <section class="surface detail-info" aria-labelledby="plano">
           <h2 id="plano">O plano</h2>
           <dl class="detail-list">
             <div><dt>Quando</dt><dd class="detail-time">${dataHora(encontro, true)}</dd></div>
             <div><dt>Onde</dt><dd><a class="map-link" href="${texto(mapa(encontro))}" target="_blank" rel="noopener noreferrer">${texto(encontro.location)} ${icone('externo')}<span class="sr-only"> (Google Maps, novo separador)</span></a></dd></div>
             <div><dt>Nível</dt><dd>${texto(encontro.level)}</dd></div>
-            <div><dt>Participantes</dt><dd>${total} / ${encontro.capacity} · ${resumo}</dd></div>
+            <div><dt>Disponibilidade</dt><dd>${resumo}</dd></div>
           </dl>
+          ${encontro.description ? `<p class="detail-description">${texto(encontro.description)}</p>` : ''}
           ${organizador ? '<p class="participation-state">És quem organiza este encontro.</p>' : ''}
           ${participa ? '<p class="participation-state">A tua inscrição está guardada.</p>' : ''}
           <div class="detail-actions">
@@ -396,6 +452,7 @@ function mostrarDetalhe(mensagem = '', focarAcao = false) {
           <p class="form-status" id="estado-encontro" tabindex="-1" role="status">${texto(mensagem)}</p>
           <label class="field" id="copiar-convite" hidden>Texto do convite<textarea readonly rows="6"></textarea></label>
         </section>
+        ${inscricoesHTML(encontro, dados, organizador, participa)}
       </div>
     </article>`;
   const botao = destino.querySelector('[data-participar]');
@@ -422,7 +479,7 @@ function prepararPerfil() {
   const formulario = document.querySelector('#editar-perfil');
   const nome = formulario.elements.nome;
   const estado = formulario.querySelector('.form-status');
-  nome.value = lerDados().nome;
+  nome.value = lerDados().nome || perfilDemo.nome;
   formulario.addEventListener('submit', evento => {
     evento.preventDefault();
     const valor = nome.value.trim();
@@ -434,17 +491,72 @@ function prepararPerfil() {
     if (guardar(dados => ({ ...dados, nome: valor }), estado)) {
       nome.value = valor;
       estado.textContent = 'Nome guardado.';
+      mostrarIdentidade(valor);
     }
   });
   mostrarPerfil();
 }
 
+function mostrarIdentidade(nome) {
+  document.querySelector('#perfil-nome').textContent = nome;
+  document.querySelector('#perfil-iniciais').textContent = iniciais(nome);
+}
+
 function mostrarPerfil() {
   const dados = lerDados();
+  mostrarIdentidade(dados.nome || perfilDemo.nome);
+  document.querySelector('#perfil-ranking').innerHTML = Object.entries(perfilDemo.rankings).map(([sport, rank]) => `
+    <a class="rank-card" href="pesquisa.html?modalidade=${sport}">
+      <span>${icone(sport)} ${modalidades[sport]}</span>
+      <strong>#${rank}</strong>
+    </a>`).join('');
   mostrarCartoes('#inscricoes', porData(dados.inscricoes), dados,
     'Ainda não participas em nenhum encontro. <a href="pesquisa.html">Explorar a agenda</a>');
-  mostrarCartoes('#organizados', porData(dados.criados), dados,
-    'Os encontros que criares aparecem aqui.');
+  document.querySelector('#secao-organizados').hidden = !dados.criados.length;
+  mostrarCartoes('#organizados', porData(dados.criados), dados, '');
+}
+
+function limparOnda() {
+  delete document.documentElement.dataset.onda;
+  document.querySelector('.wave-screen')?.remove();
+}
+
+function animarOnda(fase) {
+  document.body.insertAdjacentHTML('beforeend', `<svg class="wave-screen" viewBox="0 0 100 100"
+    preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 -11 C21 -22 33 -18 51 -10 S83 -1 100 -19 L100 108 C83 118 68 114 50 108 S18 100 0 116 Z"/>
+    <path d="M0 -7 C19 -19 34 -16 53 -8 S85 -3 100 -15 L100 111 C83 119 69 118 50 110 S18 103 0 119 Z"/>
+  </svg>`);
+  document.documentElement.dataset.onda = fase;
+  const animacoes = document.querySelector('.wave-screen').getAnimations({ subtree: true });
+  return Promise.allSettled(animacoes.map(animacao => animacao.finished));
+}
+
+function prepararOnda() {
+  const chave = 'navio-abertura-evento';
+  if (pagina === 'encontro') {
+    try {
+      const destino = JSON.parse(sessionStorage.getItem(chave));
+      sessionStorage.removeItem(chave);
+      if (destino?.url === location.href && Date.now() - destino.hora < 5000 && !movimentoReduzido.matches) {
+        animarOnda('revelar').then(limparOnda);
+      }
+    } catch {
+      // A navegação direta continua disponível.
+    }
+  }
+  document.addEventListener('click', evento => {
+    const link = evento.target.closest('.event-title-link');
+    if (!link || evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey
+      || evento.shiftKey || evento.altKey || movimentoReduzido.matches || document.documentElement.dataset.onda) return;
+    try {
+      sessionStorage.setItem(chave, JSON.stringify({ url: link.href, hora: Date.now() }));
+    } catch {
+      return;
+    }
+    evento.preventDefault();
+    animarOnda('cobrir').then(() => location.assign(link.href));
+  });
 }
 
 montarNavegacao();
@@ -456,14 +568,16 @@ const inicializar = {
   encontro: mostrarDetalhe
 };
 inicializar[pagina]();
+prepararOnda();
 if (pagina === 'encontro') {
   addEventListener('hashchange', () => mostrarDetalhe());
 }
 
 addEventListener('pageshow', evento => {
   if (!evento.persisted) return;
+  limparOnda();
   if (pagina === 'perfil') {
-    document.querySelector('#editar-perfil').elements.nome.value = lerDados().nome;
+    document.querySelector('#editar-perfil').elements.nome.value = lerDados().nome || perfilDemo.nome;
     mostrarPerfil();
   }
   if (pagina === 'inicio') mostrarInicio();

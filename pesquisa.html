@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f9f6">
+  <meta name="theme-color" content="#f5f5f7">
   <title>Pesquisa — Navio Sports</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="app.css">
@@ -14,31 +14,22 @@
   <div id="cabecalho"></div>
   <main class="container app-page" id="conteudo">
     <header class="app-heading">
-      <h1>Encontra o teu<br><span>próximo encontro.</span></h1>
-      <p>Procura por modalidade ou local e junta-te a quem já tem planos.</p>
+      <h1>Pesquisa</h1>
     </header>
-    <form class="surface search-panel" id="filtros" role="search" aria-label="Pesquisar encontros">
-      <label class="field search-query">
-        <span>Encontro ou local</span>
-        <input type="search" name="q" placeholder="Ex. surf em Carcavelos" maxlength="160">
+    <form class="search-panel" id="filtros" role="search" aria-label="Pesquisar encontros">
+      <label class="search-query">
+        <svg class="icon" aria-hidden="true"><use href="#icon-pesquisa"></use></svg>
+        <span class="sr-only">Pesquisar modalidade, encontro ou local</span>
+        <input type="search" name="q" placeholder="Modalidade, encontro ou local" maxlength="160" autocomplete="off">
       </label>
-      <label class="field">
-        <span>Modalidade</span>
-        <select name="modalidade"></select>
-      </label>
-      <label class="field">
-        <span>Dia</span>
-        <input type="date" name="dia">
-      </label>
-      <label class="check-field"><input type="checkbox" name="vagas"> Só com vagas</label>
-      <button class="app-button app-button-light" type="reset">Limpar filtros</button>
+      <button class="search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
     </form>
     <section class="app-section" aria-labelledby="titulo-resultados">
       <div class="section-header">
-        <h2 id="titulo-resultados">Encontros</h2>
+        <h2 id="titulo-resultados">Próximos encontros</h2>
         <p id="contagem-resultados" role="status"></p>
       </div>
-      <div id="resultados" class="events-grid"></div>
+      <div id="resultados" class="event-list"></div>
     </section>
   </main>
   <div id="rodape"></div>
