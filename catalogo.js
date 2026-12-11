@@ -183,7 +183,7 @@ const bibliotecaIcones = `
 `;
 
 const perfilDemo = {
-  nome: 'Mariana Silva',
+  nome: 'Ricardo Machado',
   rankings: { surf: 24, padel: 38, futebol: 17 },
   niveis: { surf: 'Intermédio', padel: 'Iniciação', futebol: 'Intermédio' },
   presencas: 9
